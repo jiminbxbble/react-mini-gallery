@@ -1,44 +1,58 @@
 import { useState } from 'react';
 
-// Props: daftarKategori (array of string), onTambah (function)
-function FormTambahMemori({ daftarKategori, onTambah }) {
-  // Controlled component: nilai tiap input disimpan di state
-  const [judul, setJudul] = useState('');
-  const [tanggal, setTanggal] = useState('');
-  const [kategori, setKategori] = useState('');
-  const [jenis, setJenis] = useState('Foto');
-  const [deskripsi, setDeskripsi] = useState('');
-  const [pesanError, setPesanError] = useState('');
+// Props: daftarKategori (array), memoriDiedit (object atau null), onSimpan (function), onBatal (function)
+// Form ini dipakai untuk dua mode: tambah memori baru, atau edit memori yang sudah ada.
+function FormTambahMemori({ daftarKategori, memoriDiedit, onSimpan, onBatal }) {
+  const modeEdit = Boolean(memoriDiedit);
 
-  const handleSubmit = (e) => {
+  // Controlled component: nilai awal diisi dari memoriDiedit saat mode edit
+  const [judul, setJudul] = useState(modeEdit ? memoriDiedit.judul : '');
+  const [tanggal, setTanggal] = useState(modeEdit ? memoriDiedit.tanggal : '');
+  const [kategori, setKategori] = useState(modeEdit ? memoriDiedit.kategori : '');
+  const [jenis, setJenis] = useState(modeEdit ? memoriDiedit.jenis : 'Foto');
+  const [deskripsi, setDeskripsi] = useState(modeEdit ? memoriDiedit.deskripsi : '');
+  const [pesanError, setPesanError] = useState('');
+  const [sedangMengirim, setSedangMengirim] = useState(false);
+
+  const handleSubmit = async (e) => {
     e.preventDefault(); // cegah halaman reload
 
-    // Validasi sederhana: field wajib tidak boleh kosong
+    // Validasi sederhana di sisi frontend
     if (judul.trim() === '' || tanggal === '' || kategori === '' || deskripsi.trim() === '') {
       setPesanError('Judul, tanggal, kategori, dan deskripsi wajib diisi.');
       return;
     }
 
-    onTambah({
+    setSedangMengirim(true);
+    const hasil = await onSimpan({
       judul: judul.trim(),
       tanggal,
       kategori,
       jenis,
       deskripsi: deskripsi.trim(),
     });
+    setSedangMengirim(false);
 
-    // Kosongkan form setelah berhasil
-    setJudul('');
-    setTanggal('');
-    setKategori('');
-    setJenis('Foto');
-    setDeskripsi('');
+    // Jika server menolak (validasi backend, duplikat, dll), tampilkan pesannya
+    if (hasil) {
+      setPesanError(hasil);
+      return;
+    }
+
+    // Berhasil: kosongkan form (mode edit akan otomatis diganti form kosong oleh App)
     setPesanError('');
+    if (!modeEdit) {
+      setJudul('');
+      setTanggal('');
+      setKategori('');
+      setJenis('Foto');
+      setDeskripsi('');
+    }
   };
 
   return (
-    <form className="form-tambah" onSubmit={handleSubmit} noValidate>
-      <h2>Tambah Memori Baru</h2>
+    <form id="form-memori" className="form-tambah" onSubmit={handleSubmit} noValidate>
+      <h2>{modeEdit ? 'Edit Memori' : 'Tambah Memori Baru'}</h2>
 
       <div className="form-grid">
         <div className="form-field">
@@ -104,9 +118,16 @@ function FormTambahMemori({ daftarKategori, onTambah }) {
         </p>
       )}
 
-      <button type="submit" className="btn btn-tambah">
-        Tambah
-      </button>
+      <div className="form-aksi">
+        <button type="submit" className="btn btn-tambah" disabled={sedangMengirim}>
+          {sedangMengirim ? 'Menyimpan...' : modeEdit ? 'Simpan Perubahan' : 'Tambah'}
+        </button>
+        {modeEdit && (
+          <button type="button" className="btn btn-batal" onClick={onBatal}>
+            Batal
+          </button>
+        )}
+      </div>
     </form>
   );
 }

@@ -9,8 +9,8 @@ function formatTanggal(iso) {
 }
 
 // Props: memori (object: id, judul, tanggal, kategori, jenis, gambar, alt, deskripsi),
-//        onHapus (function)
-function KartuMemori({ memori, onHapus }) {
+//        onEdit (function), onHapus (function)
+function KartuMemori({ memori, onEdit, onHapus }) {
   return (
     <article className="kartu">
       <img className="kartu-gambar" src={memori.gambar} alt={memori.alt} />
@@ -22,14 +22,24 @@ function KartuMemori({ memori, onHapus }) {
           {memori.jenis === 'Video' && <span className="badge badge-video">Video</span>}
         </p>
         <p className="kartu-deskripsi">{memori.deskripsi}</p>
-        <button
-          type="button"
-          className="btn btn-hapus"
-          onClick={() => onHapus(memori.id)}
-          aria-label={`Hapus memori ${memori.judul}`}
-        >
-          Hapus
-        </button>
+        <div className="kartu-aksi">
+          <button
+            type="button"
+            className="btn btn-edit"
+            onClick={() => onEdit(memori)}
+            aria-label={`Edit memori ${memori.judul}`}
+          >
+            Edit
+          </button>
+          <button
+            type="button"
+            className="btn btn-hapus"
+            onClick={() => onHapus(memori.id)}
+            aria-label={`Hapus memori ${memori.judul}`}
+          >
+            Hapus
+          </button>
+        </div>
       </div>
     </article>
   );

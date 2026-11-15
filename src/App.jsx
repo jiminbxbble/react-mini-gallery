@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import './App.css';
 import Header from './components/Header';
 import RingkasanMemori from './components/RingkasanMemori';
@@ -6,66 +6,90 @@ import FormTambahMemori from './components/FormTambahMemori';
 import DaftarMemori from './components/DaftarMemori';
 import InspirasiFoto from './components/InspirasiFoto';
 import Footer from './components/Footer';
+import {
+  ambilSemuaMemori,
+  tambahMemori,
+  ubahMemori,
+  hapusMemori,
+  ambilPesanError,
+} from './services/memoriApi';
 
-// Pilihan kategori untuk form (dikirim ke FormTambahMemori lewat props)
+// Pilihan kategori untuk form (harus sama dengan aturan @IsIn di backend)
 const KATEGORI = ['Liburan', 'Keluarga', 'Momen Spesial', 'Lainnya'];
 
-// Entitas utama aplikasi ini: "Memori" (foto atau video singkat)
-// Data awal (dummy) sebelum nanti disambung ke backend/API di Pekan 11
-const memoriAwal = [
-  {
-    id: 1,
-    judul: 'Liburan ke Pantai',
-    tanggal: '2026-08-12',
-    kategori: 'Liburan',
-    jenis: 'Foto',
-    gambar: '/images/pantai.jpg',
-    alt: 'Foto liburan keluarga di pantai',
-    deskripsi: 'Momen liburan bersama keluarga di pantai, menikmati suasana sore dan deburan ombak.',
-  },
-  {
-    id: 2,
-    judul: 'Hari Wisuda',
-    tanggal: '2026-09-03',
-    kategori: 'Momen Spesial',
-    jenis: 'Foto',
-    gambar: '/images/pantai2.jpg',
-    alt: 'Foto wisuda bersama teman kuliah',
-    deskripsi: 'Foto bersama teman-teman kuliah di hari wisuda. Akhirnya semua perjuangan terbayar.',
-  },
-  {
-    id: 3,
-    judul: 'Ulang Tahun Adik',
-    tanggal: '2026-09-20',
-    kategori: 'Keluarga',
-    jenis: 'Video',
-    gambar: '/images/pantai3.jpg',
-    alt: 'Video singkat pesta ulang tahun adik',
-    deskripsi: 'Video singkat saat adik meniup lilin di pesta ulang tahunnya bersama keluarga.',
-  },
-];
-
 function App() {
-  // State utama: daftar memori disimpan sebagai array di sini
-  const [daftarMemori, setDaftarMemori] = useState(memoriAwal);
+  // State utama: daftar memori sekarang diambil dari backend NestJS
+  const [daftarMemori, setDaftarMemori] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [memoriDiedit, setMemoriDiedit] = useState(null); // null = mode tambah
+  const [notifikasi, setNotifikasi] = useState(null); // { pesan, tipe }
 
-  // Dipanggil oleh FormTambahMemori saat tombol "Tambah" ditekan
-  const tambahMemori = (memoriBaru) => {
-    const memori = {
-      ...memoriBaru,
-      id: Date.now(), // id unik, dipakai sebagai key
-      gambar: '/images/pantai.jpg', // sementara pakai gambar contoh (belum ada upload)
-      alt: `Gambar contoh untuk memori ${memoriBaru.judul}`,
-    };
-    setDaftarMemori((sebelumnya) => [memori, ...sebelumnya]);
+  const tampilNotif = (pesan, tipe = 'sukses') => {
+    setNotifikasi({ pesan, tipe });
+    setTimeout(() => setNotifikasi(null), 3000);
   };
 
-  // Dipanggil oleh KartuMemori saat tombol "Hapus" ditekan
-  const hapusMemori = (id) => {
-    setDaftarMemori((sebelumnya) => sebelumnya.filter((m) => m.id !== id));
+  // GET: ambil semua memori dari backend (pola loading / success / error)
+  const muatMemori = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const data = await ambilSemuaMemori();
+      setDaftarMemori(data);
+    } catch (err) {
+      setError(ambilPesanError(err));
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    muatMemori();
+  }, [muatMemori]);
+
+  // POST (tambah) atau PATCH (ubah), tergantung mode form.
+  // Mengembalikan null jika berhasil, atau teks pesan error dari server jika gagal.
+  const simpanMemori = async (data) => {
+    try {
+      if (memoriDiedit) {
+        const diperbarui = await ubahMemori(memoriDiedit.id, data);
+        setDaftarMemori((sebelumnya) =>
+          sebelumnya.map((m) => (m.id === diperbarui.id ? diperbarui : m))
+        );
+        setMemoriDiedit(null);
+        tampilNotif('Memori berhasil diperbarui.');
+      } else {
+        const baru = await tambahMemori(data);
+        setDaftarMemori((sebelumnya) => [baru, ...sebelumnya]);
+        tampilNotif('Memori berhasil ditambahkan.');
+      }
+      return null;
+    } catch (err) {
+      return ambilPesanError(err);
+    }
   };
 
-  // Nilai turunan dari state (tidak perlu state sendiri)
+  // DELETE: hapus di backend, lalu hapus dari state
+  const hapusMemoriById = async (id) => {
+    try {
+      await hapusMemori(id);
+      setDaftarMemori((sebelumnya) => sebelumnya.filter((m) => m.id !== id));
+      if (memoriDiedit && memoriDiedit.id === id) setMemoriDiedit(null);
+      tampilNotif('Memori berhasil dihapus.');
+    } catch (err) {
+      tampilNotif(ambilPesanError(err), 'error');
+    }
+  };
+
+  // Masuk mode edit: isi form dengan data memori yang dipilih
+  const mulaiEdit = (memori) => {
+    setMemoriDiedit(memori);
+    const form = document.getElementById('form-memori');
+    if (form) form.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  // Nilai turunan dari state
   const jumlahVideo = daftarMemori.filter((m) => m.jenis === 'Video').length;
   const jumlahFoto = daftarMemori.length - jumlahVideo;
 
@@ -77,18 +101,52 @@ function App() {
       />
 
       <main className="konten">
+        {notifikasi && (
+          <div className={`notifikasi notifikasi-${notifikasi.tipe}`} role="status">
+            {notifikasi.pesan}
+          </div>
+        )}
+
         <RingkasanMemori
           total={daftarMemori.length}
           jumlahFoto={jumlahFoto}
           jumlahVideo={jumlahVideo}
         />
 
-        <FormTambahMemori daftarKategori={KATEGORI} onTambah={tambahMemori} />
+        {/* key berubah saat pindah mode/ganti memori, agar isi form ikut diganti */}
+        <FormTambahMemori
+          key={memoriDiedit ? memoriDiedit.id : 'baru'}
+          daftarKategori={KATEGORI}
+          memoriDiedit={memoriDiedit}
+          onSimpan={simpanMemori}
+          onBatal={() => setMemoriDiedit(null)}
+        />
 
         <h2 className="judul-bagian">Daftar Memori</h2>
-        <DaftarMemori daftar={daftarMemori} onHapus={hapusMemori} />
 
-        {/* Data dari API eksternal (Tugas 7) */}
+        {/* Kondisi 1: LOADING */}
+        {loading && (
+          <div className="status status-loading" role="status">
+            <span className="spinner" aria-hidden="true"></span>
+            Memuat memori dari server...
+          </div>
+        )}
+
+        {/* Kondisi 2: ERROR */}
+        {!loading && error && (
+          <div className="status status-error" role="alert">
+            <p>{error}</p>
+            <button type="button" className="btn btn-coba-lagi" onClick={muatMemori}>
+              Coba Lagi
+            </button>
+          </div>
+        )}
+
+        {/* Kondisi 3: SUCCESS */}
+        {!loading && !error && (
+          <DaftarMemori daftar={daftarMemori} onHapus={hapusMemoriById} onEdit={mulaiEdit} />
+        )}
+
         <InspirasiFoto />
       </main>
 

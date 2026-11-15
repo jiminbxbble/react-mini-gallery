@@ -1,0 +1,84 @@
+# Uji endpoint Mini Gallery dengan ekstensi "REST Client" (humao.rest-client) di VS Code.
+# Jalankan backend dulu (npm run start:dev), lalu klik "Send Request" di atas tiap request.
+# Jalankan berurutan dari atas ke bawah supaya id data sesuai.
+
+@baseUrl = http://localhost:3000
+
+### 1. GET semua memori
+GET {{baseUrl}}/memori
+
+### 2. GET satu memori (id 1)
+GET {{baseUrl}}/memori/1
+
+### 3. GET dengan filter kategori
+GET {{baseUrl}}/memori?kategori=Liburan
+
+### 4. POST tambah memori (berhasil, akan mendapat id 4)
+POST {{baseUrl}}/memori
+Content-Type: application/json
+
+{
+  "judul": "Makan Malam Keluarga",
+  "tanggal": "2026-10-05",
+  "kategori": "Keluarga",
+  "jenis": "Foto",
+  "deskripsi": "Makan malam bersama di rumah nenek."
+}
+
+### 5. POST gagal validasi (400): judul terlalu pendek, tanggal salah, kategori tidak dikenal
+POST {{baseUrl}}/memori
+Content-Type: application/json
+
+{
+  "judul": "Hi",
+  "tanggal": "kemarin",
+  "kategori": "Hiburan",
+  "jenis": "Foto",
+  "deskripsi": ""
+}
+
+### 6. POST data duplikat (409): judul dan tanggal sama dengan memori id 1
+POST {{baseUrl}}/memori
+Content-Type: application/json
+
+{
+  "judul": "Liburan ke Pantai",
+  "tanggal": "2026-08-12",
+  "kategori": "Liburan",
+  "jenis": "Foto",
+  "deskripsi": "Percobaan data duplikat."
+}
+
+### 7. GET id tidak ada (404)
+GET {{baseUrl}}/memori/999
+
+### 8. PATCH ubah sebagian field memori id 4 (berhasil)
+PATCH {{baseUrl}}/memori/4
+Content-Type: application/json
+
+{
+  "judul": "Makan Malam di Rumah Nenek",
+  "favorit": true
+}
+
+### 9. PATCH gagal validasi (400): kategori tidak dikenal
+PATCH {{baseUrl}}/memori/4
+Content-Type: application/json
+
+{
+  "kategori": "Hiburan"
+}
+
+### 10. PATCH id tidak ada (404)
+PATCH {{baseUrl}}/memori/999
+Content-Type: application/json
+
+{
+  "judul": "Tidak Akan Berhasil"
+}
+
+### 11. DELETE hapus memori id 4 (berhasil)
+DELETE {{baseUrl}}/memori/4
+
+### 12. DELETE id tidak ada (404)
+DELETE {{baseUrl}}/memori/999
