@@ -82,3 +82,10 @@ DELETE {{baseUrl}}/memori/4
 
 ### 12. DELETE id tidak ada (404)
 DELETE {{baseUrl}}/memori/999
+
+### 13. (Pekan 10) GET statistik: count total, favorit, per kategori, per jenis
+GET {{baseUrl}}/memori/statistik
+
+### 14. (Pekan 10) Data permanen: restart server (Ctrl+C lalu npm run start:dev), lalu kirim request ini lagi.
+###     Data yang tadi ditambahkan harus tetap ada.
+GET {{baseUrl}}/memori

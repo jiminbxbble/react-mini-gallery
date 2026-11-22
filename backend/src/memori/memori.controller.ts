@@ -28,6 +28,13 @@ export class MemoriController {
     return this.memoriService.findAll(kategori);
   }
 
+  // (Pekan 10, opsional) GET /memori/statistik
+  // Harus ditulis SEBELUM ':id', kalau tidak kata "statistik" akan dibaca sebagai id.
+  @Get('statistik')
+  statistik() {
+    return this.memoriService.statistik();
+  }
+
   @Get(':id') // GET /memori/1
   findOne(@Param('id', ParseIntPipe) id: number) {
     return this.memoriService.findOne(id);

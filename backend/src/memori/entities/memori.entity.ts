@@ -1,4 +1,5 @@
-// Entity: bentuk data "Memori" yang dikelola backend Mini Gallery
+// Bentuk data "Memori" yang dikirim API ke frontend.
+// Tabelnya sendiri didefinisikan di prisma/schema.prisma (model Memori).
 export class Memori {
   id: number; // number
   judul: string; // string
@@ -9,5 +10,6 @@ export class Memori {
   alt: string; // string, teks alternatif gambar
   deskripsi: string; // string
   favorit: boolean; // boolean
-  dibuatPada: Date; // Date, diisi server saat data dibuat
+  dibuatPada: Date; // Date, diisi database saat data dibuat
+  diubahPada: Date; // Date, diperbarui otomatis oleh Prisma saat data diubah
 }

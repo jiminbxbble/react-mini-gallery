@@ -1,0 +1,27 @@
+// Skema database Mini Gallery (Prisma 6 + PostgreSQL)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Memori {
+  id         Int      @id @default(autoincrement())
+  judul      String   @db.VarChar(100)
+  tanggal    DateTime @db.Date
+  kategori   String   // Liburan, Keluarga, Momen Spesial, Lainnya
+  jenis      String   // Foto atau Video
+  gambar     String   @default("/images/pantai.jpg")
+  alt        String
+  deskripsi  String   @db.VarChar(500)
+  favorit    Boolean  @default(false)
+  dibuatPada DateTime @default(now())
+  diubahPada DateTime @updatedAt
+
+  @@unique([judul, tanggal])
+  @@map("memori")
+}
