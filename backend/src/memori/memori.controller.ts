@@ -8,11 +8,16 @@ import {
   Patch,
   Post,
   Query,
+  UseGuards,
 } from '@nestjs/common';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { MemoriService } from './memori.service';
 import { CreateMemoriDto } from './dto/create-memori.dto';
 import { UpdateMemoriDto } from './dto/update-memori.dto';
 
+// Semua endpoint /memori sekarang diproteksi dengan JwtAuthGuard.
+// Request tanpa header "Authorization: Bearer <token>" yang valid akan ditolak (401).
+@UseGuards(JwtAuthGuard)
 @Controller('memori') // semua endpoint diawali /memori
 export class MemoriController {
   // Dependency Injection: Nest yang membuatkan MemoriService, kita tidak memakai "new"

@@ -9,6 +9,17 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+model User {
+  id         Int      @id @default(autoincrement())
+  nama       String   @db.VarChar(100)
+  email      String   @unique @db.VarChar(150)
+  password   String   // Disimpan dalam bentuk hash bcrypt (bukan plaintext)
+  dibuatPada DateTime @default(now())
+  diubahPada DateTime @updatedAt
+
+  @@map("users")
+}
+
 model Memori {
   id         Int      @id @default(autoincrement())
   judul      String   @db.VarChar(100)

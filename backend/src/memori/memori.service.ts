@@ -7,7 +7,6 @@ import { Memori } from './entities/memori.entity';
 
 @Injectable()
 export class MemoriService {
-  // Dependency Injection: PrismaService menggantikan array di memori yang dipakai sejak Pekan 9
   constructor(private readonly prisma: PrismaService) {}
 
   // CREATE

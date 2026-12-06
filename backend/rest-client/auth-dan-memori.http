@@ -1,0 +1,66 @@
+# Uji JWT Auth + Keamanan Dasar Mini Gallery (Pekan 11)
+# Gunakan ekstensi "REST Client" (humao.rest-client) di VS Code.
+# Jalankan backend dulu: npm run start:dev
+
+@baseUrl = http://localhost:3000
+
+### 1. REGISTER akun baru (password di-hash dengan bcrypt di tabel users)
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "nama": "Mahasiswa Web Dev",
+  "email": "mahasiswa@example.com",
+  "password": "password123"
+}
+
+### 2. LOGIN (Screenshot #1: Response berisi accessToken)
+# @name login
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "mahasiswa@example.com",
+  "password": "password123"
+}
+
+### Simpan token otomatis dari response login di atas
+@token = {{login.response.body.accessToken}}
+
+### 3. AKSES ENDPOINT PRIVAT TANPA TOKEN -> 401 Unauthorized (Screenshot #3)
+GET {{baseUrl}}/memori
+
+### 4. AKSES ENDPOINT PRIVAT DENGAN TOKEN TIDAK VALID -> 401 Unauthorized
+GET {{baseUrl}}/memori
+Authorization: Bearer token.palsu.tidakvalid
+
+### 5. AKSES ENDPOINT PRIVAT DENGAN TOKEN VALID -> 200 OK (juga terlihat security headers dari Helmet)
+GET {{baseUrl}}/memori
+Authorization: Bearer {{token}}
+
+### 6. CEK PROFIL USER YANG SEDANG LOGIN -> 200 OK
+GET {{baseUrl}}/auth/me
+Authorization: Bearer {{token}}
+
+### 7. TAMBAH MEMORI (CRUD dengan Bearer token)
+POST {{baseUrl}}/memori
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "judul": "Belajar JWT Pekan 11",
+  "tanggal": "2026-11-30",
+  "kategori": "Momen Spesial",
+  "jenis": "Foto",
+  "deskripsi": "Berhasil mengamankan Mini Gallery dengan JWT Auth, bcrypt, Helmet, dan Rate Limiting."
+}
+
+### 8. UJI RATE LIMITING PADA LOGIN (Screenshot #5: klik "Send Request" 6x berturut-turut dalam 1 menit)
+###    Percobaan ke-6 akan menghasilkan HTTP 429 Too Many Requests!
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "mahasiswa@example.com",
+  "password": "password-salah"
+}
