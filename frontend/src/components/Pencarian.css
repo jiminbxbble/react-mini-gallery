@@ -1,0 +1,48 @@
+/* Gaya untuk kotak pencarian dan tombol "Muat lebih banyak" (Tugas 12) */
+.pencarian {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.pencarian label {
+  font-weight: 600;
+  color: var(--teal);
+}
+
+.pencarian input {
+  padding: 10px 12px;
+  border: 1px solid #cfc6b6;
+  border-radius: 6px;
+  font: inherit;
+  background: #fff;
+}
+
+.pencarian input:focus {
+  outline: 2px solid var(--teal);
+  border-color: var(--teal);
+}
+
+.pencarian-info {
+  margin: 0;
+  font-size: 0.85rem;
+  color: #6b6358;
+}
+
+.muat-lebih {
+  display: flex;
+  justify-content: center;
+  margin-top: 20px;
+}
+
+.btn-muat-lebih {
+  background: transparent;
+  color: var(--teal);
+  border: 1px solid var(--teal);
+}
+
+.btn-muat-lebih:hover {
+  background: var(--teal);
+  color: #fff;
+}

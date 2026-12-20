@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
+import { JWT_SECRET } from './auth.constants';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 import { JwtAuthGuard } from './jwt-auth.guard';
@@ -9,7 +10,7 @@ import { JwtAuthGuard } from './jwt-auth.guard';
     // global: true agar JwtService bisa dipakai langsung di JwtAuthGuard dari module mana pun
     JwtModule.register({
       global: true,
-      secret: process.env.JWT_SECRET || 'mini-gallery-jwt-secret-pekan-11-ganti-di-produksi',
+      secret: JWT_SECRET,
       signOptions: {
         expiresIn: (process.env.JWT_EXPIRES_IN || '1h') as '1h',
       },
