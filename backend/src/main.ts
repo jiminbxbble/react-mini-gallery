@@ -9,11 +9,11 @@ async function bootstrap() {
   app.use(helmet());
   
   const corsOrigin = process.env.CORS_ORIGIN?.split(',').map((o) => o.trim());
-  app.enableCors({ origin: corsOrigin ?? 'http://localhost:3000' });
+  app.enableCors({ origin: corsOrigin ?? 'http://localhost:5173' });
 
   app.useGlobalPipes(new ValidationPipe({ whitelist: true }));
 
-  const port = process.env.PORT ?? 3001;
+  const port = process.env.PORT ?? 3000;
   await app.listen(port);
 }
 void bootstrap();

@@ -2,7 +2,7 @@
 # Jalankan backend dulu (npm run start:dev), lalu klik "Send Request" di atas tiap request.
 # Jalankan berurutan dari atas ke bawah supaya id data sesuai.
 
-@baseUrl = http://localhost:3001
+@baseUrl = http://localhost:3000
 
 ### 1. GET semua memori
 GET {{baseUrl}}/memori
