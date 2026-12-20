@@ -2,7 +2,7 @@
 # Gunakan ekstensi "REST Client" (humao.rest-client) di VS Code.
 # Jalankan backend dulu: npm run start:dev
 
-@baseUrl = http://localhost:3000
+@baseUrl = http://localhost:3001
 
 ### 1. REGISTER akun baru (password di-hash dengan bcrypt di tabel users)
 POST {{baseUrl}}/auth/register

@@ -3,7 +3,7 @@ import axios from 'axios';
 const KUNCI_TOKEN = 'mini_gallery_token';
 const KUNCI_USER = 'mini_gallery_user';
 
-const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3000';
+const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3001';
 
 // Instance Axios bersama untuk semua request ke backend NestJS
 export const api = axios.create({
